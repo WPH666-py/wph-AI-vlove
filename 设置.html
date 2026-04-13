@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - AI-Vlove</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .back-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px 12px;
+            margin-right: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: #6c757d;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-color: #90caf9;
+            color: #1976d2;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.2);
+        }
+
+        .back-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .module {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .module-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
+
+        .developer-info {
+            text-align: center;
+        }
+
+        .developer-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .icp-info {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .police-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .slider-container {
+            margin: 30px 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .slider-label span {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .slider-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #007bff;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .temperature-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .temperature-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .temperature-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider-ticks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .save-btn {
+            width: 100%;
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            background: #0056b3;
+        }
+
+        .save-btn:active {
+            transform: translateY(1px);
+        }
+
+        .save-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .module {
+                padding: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .title {
+                font-size: 20px;
+            }
+            
+            .module-title {
+                font-size: 16px;
+            }
+            
+            .developer-name {
+                font-size: 18px;
+            }
+            
+            .slider-value {
+                font-size: 16px;
+            }
+            
+            .back-btn {
+                font-size: 22px;
+                padding: 6px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .module {
+                padding: 15px;
+            }
+            
+            .header {
+                margin-bottom: 20px;
+            }
+            
+            .back-btn {
+                font-size: 20px;
+                padding: 5px 8px;
+                margin-right: 10px;
+            }
+            
+            .title {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1 class="title">设置</h1>
+        </div>
+
+        <div class="module">
+            <h2 class="module-title">开发者信息</h2>
+            <div class="developer-info">
+                <div class="developer-name">青岛理工大学临沂校区派水锐思社团</div>
+                <div class="developer-name">水哥，联系方式：18563982192</div>
+                <div class="icp-info">ICP备案号：</div>
+                <div class="police-info">公安备案号：</div>
+            </div>
+        </div>
+
+        <div class="module">
+            <h2 class="module-title">模型设置</h2>
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>模型精度 (Temperature)</span>
+                    <span class="slider-value" id="temperatureValue">1.0</span>
+                </div>
+                <input type="range" 
+                       class="temperature-slider" 
+                       id="temperatureSlider" 
+                       min="0.1" 
+                       max="1.5" 
+                       step="0.1" 
+                       value="1.0">
+                <div class="slider-ticks">
+                    <span>0.1</span>
+                    <span>0.5</span>
+                    <span>1.0</span>
+                    <span>1.5</span>
+                </div>
+            </div>
+            <button class="save-btn" onclick="saveSettings()">保存配置</button>
+        </div>
+    </div>
+
+    <script>
+        // 获取当前温度值
+        function getCurrentTemperature() {
+            return localStorage.getItem('aiTemperature') || '1.0';
+        }
+
+        // 初始化页面
+        function initializePage() {
+            const temperature = getCurrentTemperature();
+            const slider = document.getElementById('temperatureSlider');
+            const valueDisplay = document.getElementById('temperatureValue');
+            
+            slider.value = temperature;
+            valueDisplay.textContent = temperature;
+            
+            // 滑块值变化事件
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value;
+            });
+        }
+
+        // 保存设置
+        function saveSettings() {
+            const temperature = document.getElementById('temperatureSlider').value;
+            
+            // 保存到本地存储
+            localStorage.setItem('aiTemperature', temperature);
+            
+            // 显示保存成功提示
+            showMessage('设置已保存成功！');
+            
+            // 延迟返回主页
+            setTimeout(() => {
+                window.location.href = 'ai页面.html';
+            }, 1000);
+        }
+
+        // 显示消息提示
+        function showMessage(message) {
+            // 创建提示元素
+            const messageDiv = document.createElement('div');
+            messageDiv.textContent = message;
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #4CAF50;
+                color: white;
+                padding: 12px 24px;
+                border-radius: 6px;
+                font-size: 14px;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // 返回主页
+        function goBack() {
+            window.location.href = 'ai页面.html';
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>

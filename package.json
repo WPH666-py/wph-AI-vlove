@@ -1,0 +1,29 @@
+{
+  "name": "ai-vlove",
+  "version": "1.0.0",
+  "description": "AI-Vlove - 基于GLM-4的智能对话助手",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "install-deps": "npm install"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "mysql2": "^3.6.0",
+    "redis": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "ai",
+    "chat",
+    "glm-4",
+    "voice",
+    "speech"
+  ],
+  "author": "派水锐思",
+  "license": "MIT"
+}

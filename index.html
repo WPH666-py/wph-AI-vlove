@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Vlove - 启动中</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: all 0.8s ease-out;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .logo.animate-in {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .logo.animate-pulse {
+            animation: logoPulse 3s ease-in-out;
+        }
+
+        .text-container {
+            color: #ffffff;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out 1s;
+        }
+
+        .text-container.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .loading-bar {
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            margin-top: 30px;
+            border-radius: 3px;
+            transition: width 3s ease-in-out 1s;
+        }
+
+        .loading-bar.animate-in {
+            width: 200px;
+        }
+
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffffff;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .firework {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, #fff 20%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 0 12px #fff;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 0 rgba(102, 126, 234, 0));
+            }
+            25% {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.5));
+            }
+            50% {
+                transform: scale(0.95);
+                filter: drop-shadow(0 0 30px rgba(118, 75, 162, 0.7));
+            }
+            75% {
+                transform: scale(1.05);
+                filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.5));
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        @keyframes firework {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+                box-shadow: 0 0 0 currentColor;
+            }
+            20% {
+                opacity: 1;
+                transform: translate(0, -20px) scale(1.5);
+                box-shadow: 0 0 30px currentColor;
+            }
+            50% {
+                opacity: 1;
+                transform: translate(0, -40px) scale(2);
+                box-shadow: 0 0 50px currentColor;
+            }
+            80% {
+                opacity: 0.5;
+                transform: translate(0, -60px) scale(2.5);
+                box-shadow: 0 0 80px currentColor;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                box-shadow: 0 0 100px currentColor;
+            }
+        }
+
+        @keyframes particle-trail {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+                box-shadow: 0 0 0 currentColor;
+            }
+            30% {
+                opacity: 1;
+                transform: translate(var(--tx) * 0.3, var(--ty) * 0.3) scale(1.2);
+                box-shadow: 0 0 15px currentColor;
+            }
+            60% {
+                opacity: 0.8;
+                transform: translate(var(--tx) * 0.6, var(--ty) * 0.6) scale(0.8);
+                box-shadow: 0 0 25px currentColor;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0.1);
+                box-shadow: 0 0 40px currentColor;
+            }
+        }
+
+        @keyframes sparkle {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+                box-shadow: 0 0 0 #fff;
+            }
+            25% {
+                opacity: 1;
+                transform: scale(1.5) rotate(90deg);
+                box-shadow: 0 0 20px #fff;
+            }
+            50% {
+                opacity: 1;
+                transform: scale(2) rotate(180deg);
+                box-shadow: 0 0 40px #fff;
+            }
+            75% {
+                opacity: 0.8;
+                transform: scale(1.5) rotate(270deg);
+                box-shadow: 0 0 20px #fff;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) rotate(360deg);
+                box-shadow: 0 0 0 #fff;
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .logo-container {
+                width: 150px;
+                height: 150px;
+                margin-bottom: 30px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .subtitle {
+                font-size: 14px;
+            }
+            
+            .loading-bar.animate-in {
+                width: 150px;
+            }
+            
+            /* 移动端烟花特效适配 */
+            .particle {
+                width: 3px;
+                height: 3px;
+            }
+            
+            .firework {
+                width: 6px;
+                height: 6px;
+            }
+            
+            .sparkle {
+                width: 5px;
+                height: 5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo-container {
+                width: 120px;
+                height: 120px;
+                margin-bottom: 20px;
+            }
+            
+            .title {
+                font-size: 20px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+            }
+            
+            .loading-bar.animate-in {
+                width: 120px;
+            }
+            
+            /* 手机端烟花特效适配 */
+            .particle {
+                width: 2px;
+                height: 2px;
+            }
+            
+            .firework {
+                width: 5px;
+                height: 5px;
+            }
+            
+            .sparkle {
+                width: 4px;
+                height: 4px;
+            }
+            
+            /* 减少烟花数量以提升性能 */
+            .particles {
+                transform: scale(0.8);
+            }
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .hint-text.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .hint-text {
+                bottom: 20px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-container">
+            <img src="assets/psrs-ai.png" alt="AI-Vlove" class="logo" id="logo">
+        </div>
+        
+        <div class="text-container" id="textContainer">
+            <div class="title">AI-Vlove</div>
+            <div class="subtitle">做高质量AI</div>
+        </div>
+        
+        <div class="loading-bar" id="loadingBar"></div>
+        
+        <div class="particles" id="particles"></div>
+        
+        <div class="hint-text" id="hintText">动画播放中...</div>
+    </div>
+
+    <script>
+        class SplashScreen {
+            constructor() {
+                this.logo = document.getElementById('logo');
+                this.textContainer = document.getElementById('textContainer');
+                this.loadingBar = document.getElementById('loadingBar');
+                this.particlesContainer = document.getElementById('particles');
+                this.hintText = document.getElementById('hintText');
+                this.animationCompleted = false;
+                
+                this.init();
+            }
+
+            init() {
+                this.startAnimation();
+            }
+
+            startAnimation() {
+                // 显示提示文字
+                setTimeout(() => {
+                    this.hintText.classList.add('show');
+                }, 500);
+                
+                // 第一步：图片放大显示（1秒）
+                setTimeout(() => {
+                    this.logo.classList.add('animate-in');
+                    
+                    // 第二步：开始小动画（3秒）
+                    setTimeout(() => {
+                        this.startLogoAnimation();
+                        this.showText();
+                        this.startLoadingBar();
+                        this.createParticles();
+                        
+                        // 第三步：动画完成后跳转
+                        setTimeout(() => {
+                            this.animationCompleted = true;
+                            this.hintText.textContent = '即将进入AI对话...';
+                            setTimeout(() => {
+                                this.redirectToMainPage();
+                            }, 1000);
+                        }, 3000);
+                    }, 1000);
+                }, 100);
+            }
+
+            startLogoAnimation() {
+                this.logo.classList.add('animate-pulse');
+            }
+
+            showText() {
+                this.textContainer.classList.add('animate-in');
+            }
+
+            startLoadingBar() {
+                this.loadingBar.classList.add('animate-in');
+            }
+
+            createParticles() {
+                // 创建多个烟花爆炸点
+                const fireworkCount = 12;
+                
+                for (let i = 0; i < fireworkCount; i++) {
+                    setTimeout(() => {
+                        this.createFirework();
+                    }, i * 300); // 每隔300ms放一个烟花
+                }
+                
+                // 创建闪烁星星背景
+                this.createStars();
+            }
+
+            createFirework() {
+                // 烟花爆炸点位置（随机分布在屏幕上半部分）
+                const centerX = Math.random() * 80 + 10; // 10% - 90%
+                const centerY = Math.random() * 40 + 10; // 10% - 50%
+                
+                // 创建爆炸粒子
+                const particleCount = 80;
+                const colors = [
+                    '#ffffff', '#667eea', '#764ba2', '#ff7b25', 
+                    '#ff6b9d', '#4ecdc4', '#45b7d1', '#96ceb4',
+                    '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd'
+                ];
+                
+                // 创建中心爆炸效果
+                this.createCenterExplosion(centerX, centerY, colors);
+                
+                // 创建粒子轨迹
+                for (let i = 0; i < particleCount; i++) {
+                    setTimeout(() => {
+                        this.createFireworkParticle(centerX, centerY, colors);
+                    }, Math.random() * 300);
+                }
+                
+                // 创建闪烁效果
+                this.createSparkleEffect(centerX, centerY);
+            }
+
+            createCenterExplosion(centerX, centerY, colors) {
+                const explosion = document.createElement('div');
+                explosion.className = 'firework';
+                
+                explosion.style.left = centerX + '%';
+                explosion.style.top = centerY + '%';
+                explosion.style.background = colors[Math.floor(Math.random() * colors.length)];
+                explosion.style.animation = `firework 2s ease-out forwards`;
+                
+                this.particlesContainer.appendChild(explosion);
+                
+                setTimeout(() => {
+                    if (explosion.parentNode) {
+                        explosion.parentNode.removeChild(explosion);
+                    }
+                }, 2000);
+            }
+
+            createFireworkParticle(centerX, centerY, colors) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // 随机角度和距离
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 150 + 80;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                particle.style.left = centerX + '%';
+                particle.style.top = centerY + '%';
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                
+                // 随机颜色
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = color;
+                particle.style.color = color;
+                
+                // 随机大小
+                const size = Math.random() * 3 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // 烟花粒子动画
+                const duration = Math.random() * 2 + 1.5;
+                particle.style.animation = `particle-trail ${duration}s ease-out forwards`;
+                
+                this.particlesContainer.appendChild(particle);
+                
+                // 动画结束后移除粒子
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.parentNode.removeChild(particle);
+                    }
+                }, duration * 1000);
+            }
+
+            createSparkleEffect(centerX, centerY) {
+                const sparkleCount = 8;
+                
+                for (let i = 0; i < sparkleCount; i++) {
+                    setTimeout(() => {
+                        const sparkle = document.createElement('div');
+                        sparkle.className = 'sparkle';
+                        
+                        const offsetX = (Math.random() - 0.5) * 40;
+                        const offsetY = (Math.random() - 0.5) * 40;
+                        
+                        sparkle.style.left = `calc(${centerX}% + ${offsetX}px)`;
+                        sparkle.style.top = `calc(${centerY}% + ${offsetY}px)`;
+                        sparkle.style.animation = `sparkle 1.5s ease-in-out ${i * 0.2}s forwards`;
+                        
+                        this.particlesContainer.appendChild(sparkle);
+                        
+                        setTimeout(() => {
+                            if (sparkle.parentNode) {
+                                sparkle.parentNode.removeChild(sparkle);
+                            }
+                        }, 1500 + i * 200);
+                    }, Math.random() * 500);
+                }
+            }
+
+            createStars() {
+                const starCount = 30;
+                
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'particle';
+                    
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.background = '#ffffff';
+                    star.style.width = '2px';
+                    star.style.height = '2px';
+                    star.style.animation = `glow ${Math.random() * 3 + 2}s ease-in-out infinite`;
+                    star.style.animationDelay = Math.random() * 5 + 's';
+                    
+                    this.particlesContainer.appendChild(star);
+                }
+            }
+
+
+
+            redirectToMainPage() {
+                window.location.href = 'ai页面.html';
+            }
+        }
+
+        // 页面加载完成后启动动画
+        document.addEventListener('DOMContentLoaded', () => {
+            new SplashScreen();
+        });
+
+        // 处理图片加载失败的情况
+        window.addEventListener('load', () => {
+            const logo = document.getElementById('logo');
+            logo.onerror = function() {
+                // 如果图片加载失败，使用文字替代
+                this.style.display = 'none';
+                const fallback = document.createElement('div');
+                fallback.style.width = '200px';
+                fallback.style.height = '200px';
+                fallback.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                fallback.style.borderRadius = '50%';
+                fallback.style.display = 'flex';
+                fallback.style.alignItems = 'center';
+                fallback.style.justifyContent = 'center';
+                fallback.style.color = 'white';
+                fallback.style.fontSize = '24px';
+                fallback.style.fontWeight = 'bold';
+                fallback.textContent = 'AI';
+                
+                document.querySelector('.logo-container').appendChild(fallback);
+            };
+        });
+    </script>
+</body>
+</html>
